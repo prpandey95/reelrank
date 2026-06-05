@@ -1,0 +1,561 @@
+/* static/admin.css */
+
+/* ---------- Admin Navigation ---------- */
+.admin-nav {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+}
+.admin-nav a {
+    text-decoration: none;
+    padding: 8px 18px;
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 600;
+    border: 1px solid var(--border);
+    transition: background 0.2s;
+}
+.admin-nav a:hover {
+    background: var(--border);
+}
+.admin-nav a.active {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+}
+
+/* ---------- Admin Header (centred title, back link) ---------- */
+.admin-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.admin-badge {
+    font-size: 0.5em;
+    color: var(--text-muted);
+    vertical-align: sub;
+}
+
+.header-right {
+    flex-shrink: 0;
+    min-width: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.back-link-top {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.back-link-top:hover {
+    text-decoration: underline;
+}
+
+/* ---------- Search Form ---------- */
+.admin-search-form {
+    margin-bottom: 18px;
+}
+
+.admin-search-form .form-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.admin-search-form input[type="text"] {
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 16px;
+    background: var(--surface);
+    color: var(--text);
+}
+
+/* Title input – takes remaining space */
+.admin-search-form input[name="query"] {
+    flex: 1 1 auto;
+    min-width: 250px;
+}
+
+/* Year input – fixed width */
+.admin-search-form input[name="year"] {
+    width: 150px;
+    text-align: left;
+}
+
+.admin-search-form button {
+    padding: 10px 22px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s;
+}
+.admin-search-form button:hover {
+    background: var(--accent-hover);
+}
+
+.admin-search-form input::placeholder {
+    color: var(--text-muted);
+    font-style: italic;
+    opacity: 1;
+}
+
+/* ---------- OMDb Results Grid ---------- */
+.admin-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 14px;
+    margin-top: 20px;
+}
+
+.admin-card {
+    background: var(--surface);
+    border-radius: 10px;
+    box-shadow: 0 2px 8px var(--shadow);
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.admin-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 16px var(--shadow-hover);
+}
+.admin-card a {
+    text-decoration: none;
+    color: var(--text);
+    display: block;
+}
+
+.admin-poster {
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+    background: var(--poster-placeholder-bg);
+}
+.admin-poster.placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    color: var(--poster-placeholder-text);
+}
+
+.admin-card-info {
+    padding: 10px 12px;
+}
+.admin-card-info h3 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    line-height: 1.2;
+    max-height: 2.4em;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+.admin-card-info .year {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+/* ---------- Data Tables (scrollable) ---------- */
+.table-responsive {
+    max-height: 555px;
+    overflow-y: auto;
+    overflow-x: auto;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px var(--shadow);
+    margin-bottom: 10px;
+    background: var(--surface);
+    clear: both;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    font-size: 14px;
+    table-layout: fixed;
+}
+
+.data-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--bg);
+}
+
+.data-table th,
+.data-table td {
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    word-break: break-word;
+}
+
+.data-table th {
+    background: var(--bg);
+    font-weight: 700;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+.data-table tbody tr:hover {
+    background: var(--border);
+}
+
+.data-table .movie-link {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+}
+.data-table .movie-link:hover {
+    text-decoration: underline;
+}
+
+.rating-cell {
+    font-weight: 600;
+    color: var(--rating-gold);
+    white-space: nowrap;
+}
+
+/* ---------- Delete Button ---------- */
+.delete-btn {
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: 700;
+    color: #ff4d4d;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: background 0.2s, color 0.2s;
+    display: inline-block;
+    line-height: 1;
+}
+.delete-btn:hover {
+    background: rgba(255, 77, 77, 0.15);
+    color: #ff1a1a;
+}
+
+/* ---------- Source Badges ---------- */
+.source-badge {
+    display: inline-block;
+    padding: 2px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--border);
+    color: var(--text);
+    text-transform: capitalize;
+}
+.source-badge.source-bfi {
+    background: #b68b2c33;
+    color: var(--accent);
+}
+.source-badge.source-imdb {
+    background: #e5b83433;
+    color: #e5b834;
+}
+.source-badge.source-rotten {
+    background: #f4433622;
+    color: #f44336;
+}
+.source-badge.source-metacritic {
+    background: #ffcc0033;
+    color: #ffcc00;
+}
+
+/* ---------- Source Filter Dropdown (catalog view) ---------- */
+.source-filter-admin {
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.source-filter-admin label {
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+.source-filter-admin select {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+}
+
+/* ---------- Utility ---------- */
+.record-count {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.empty-state {
+    color: var(--text-muted);
+    font-style: italic;
+    margin-top: 20px;
+}
+
+.error {
+    color: var(--error-text);
+    background: var(--error-bg);
+    padding: 10px 16px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+}
+
+/* Click-to-filter on column headers */
+th.filterable {
+    cursor: pointer;
+    position: relative;
+}
+
+th.filterable:hover {
+    background: var(--border);
+    transition: background 0.15s;
+}
+
+.header-filter-input {
+    position: absolute;
+    top: 2px;
+    left: 4px;
+    right: 4px;
+    bottom: 2px;
+    width: calc(100% - 8px);
+    padding: 2px 6px;
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    font-size: 13px;
+    background: var(--surface);
+    color: var(--text);
+    box-sizing: border-box;
+    z-index: 3;
+}
+
+.header-filter-input::placeholder {
+    color: var(--text-muted);
+    font-style: italic;
+    opacity: 1;
+}
+
+/* ---------- Table header row (record count + bulk delete) ---------- */
+.table-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.bulk-delete-btn {
+    padding: 4px 14px;
+    background: #ff4d4d;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s;
+}
+.bulk-delete-btn:hover {
+    background: #e60000;
+}
+
+/* ---- Override main site's form flex for admin table forms ---- */
+form#catalog-bulk-form,
+form#cache-bulk-form {
+    display: block;
+}
+
+/* ---------- Column widths (class‑based) ---------- */
+.col-check {
+    width: 30px;
+    text-align: center;
+}
+.col-title {
+    width: 28%;
+    min-width: 180px;
+}
+.col-year {
+    width: 8%;
+    min-width: 55px;
+}
+.col-director {
+    width: 17%;
+    min-width: 100px;
+}
+.col-imdb {
+    width: 8%;
+    min-width: 50px;
+}
+.col-rt {
+    width: 10%;
+    min-width: 60px;
+}
+.col-meta {
+    width: 9%;
+    min-width: 55px;
+}
+.col-avg {
+    width: 8%;
+    min-width: 55px;
+}
+.col-delete {
+    width: 4%;
+    min-width: 40px;
+    text-align: center;
+}
+.col-move {
+    width: 4%;
+    min-width: 40px;
+    text-align: center;
+}
+
+/* Cache table – slightly different widths because fewer columns */
+#cache-table .col-title {
+    width: 40%;
+}
+#cache-table .col-year {
+    width: 12%;
+}
+#cache-table .col-avg {
+    width: 15%;
+}
+#cache-table .col-updated {
+    width: 18%;
+    min-width: 90px;
+}
+#cache-table .col-delete {
+    width: 4%;
+    min-width: 40px;
+}
+
+/* ---------- Custom Confirm Modal ---------- */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal-box {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 24px 28px;
+    min-width: 320px;
+    max-width: 400px;
+    box-shadow: 0 8px 24px var(--shadow-hover);
+    text-align: center;
+}
+
+#confirm-message {
+    margin-bottom: 20px;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.modal-btn {
+    padding: 8px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.modal-btn-cancel {
+    background: var(--border);
+    color: var(--text);
+}
+.modal-btn-cancel:hover {
+    background: var(--text-muted);
+}
+
+.modal-btn-delete {
+    background: #ff4d4d;
+    color: white;
+}
+.modal-btn-delete:hover {
+    background: #e60000;
+}
+
+/* ---------- Move Button ---------- */
+.move-btn {
+    text-decoration: none;
+    font-size: 18px;
+    color: var(--accent);
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: background 0.2s, color 0.2s;
+    display: inline-block;
+    line-height: 1;
+}
+.move-btn:hover {
+    background: rgba(182, 139, 44, 0.15);
+    color: var(--accent-hover);
+}
+
+/* Bulk move button */
+.bulk-move-btn {
+    padding: 4px 14px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s;
+    margin-right: 8px;
+}
+.bulk-move-btn:hover {
+    background: var(--accent-hover);
+}
+
+/* Table actions container */
+.table-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+/* Source select in modal */
+#move-source {
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    margin-left: 8px;
+}

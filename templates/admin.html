@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin – ReelRank</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text y='64' font-size='64'>🍿</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/admin.css">
+</head>
+<body class="dark-mode">
+    <div class="container">
+        <!-- Header with centered title and back link -->
+        <div class="header admin-header">
+            <div class="header-left"></div>
+            <h1><a href="/" class="logo-link">ReelRank</a><span class="admin-badge">Admin</span></h1>
+            <div class="header-right">
+                <a href="/" class="back-link-top">← Back to catalog</a>
+            </div>
+        </div>
+
+        <!-- Admin Navigation -->
+        <div class="admin-nav">
+            <a href="/admin?view=search" class="{% if view == 'search' %}active{% endif %}">OMDb Search</a>
+            <a href="/admin?view=catalog" class="{% if view == 'catalog' %}active{% endif %}">Catalog Movies</a>
+            <a href="/admin?view=cache" class="{% if view == 'cache' %}active{% endif %}">Search Cache</a>
+        </div>
+
+        {% if view == 'search' %}
+            <!-- OMDb Search Form -->
+            <form method="POST" class="admin-search-form">
+                <div class="form-row">
+                    <input type="text" name="query" placeholder="Movie title (required)" value="{{ query }}" required>
+                    <input type="text" name="year" placeholder="Year (optional)" value="{{ year }}">
+                    <button type="submit">Search</button>
+                </div>
+            </form>
+
+            {% if error %}
+                <div class="error">{{ error }}</div>
+            {% endif %}
+
+            {% if results %}
+                <h2>Results for “{{ query }}”{% if year %} ({{ year }}){% endif %}</h2>
+                <div class="admin-results">
+                    {% for movie in results %}
+                    <div class="admin-card">
+                        <a href="/admin/movie?i={{ movie.imdb_id }}">
+                            {% if movie.poster and movie.poster != "N/A" %}
+                            <img class="admin-poster" src="{{ movie.poster }}" alt="{{ movie.title }}">
+                            {% else %}
+                            <div class="admin-poster placeholder">No Poster</div>
+                            {% endif %}
+                            <div class="admin-card-info">
+                                <h3>{{ movie.title }}</h3>
+                                <div class="year">{{ movie.year }}</div>
+                            </div>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+        {% elif view == 'catalog' %}
+            <!-- Source filter -->
+            <div class="source-filter-admin">
+                <label>Filter by source:</label>
+                <select onchange="location.href='/admin?view=catalog&source=' + this.value;">
+                    <option value="" {% if not source_filter %}selected{% endif %}>All Sources</option>
+                    <option value="bfi" {% if source_filter == 'bfi' %}selected{% endif %}>Sight & Sound</option>
+                    <option value="imdb" {% if source_filter == 'imdb' %}selected{% endif %}>IMDb</option>
+                    <option value="rotten" {% if source_filter == 'rotten' %}selected{% endif %}>Rotten Tomatoes</option>
+                    <option value="metacritic" {% if source_filter == 'metacritic' %}selected{% endif %}>Metacritic</option>
+                </select>
+            </div>
+
+            {% if catalog_movies %}
+                <form method="POST" action="/admin/catalog/bulk-delete" id="catalog-bulk-form">
+                    <input type="hidden" name="source" value="{{ source_filter }}">
+                    <input type="hidden" name="redirect" value="{{ request.url }}">
+                    <div class="table-header-row">
+                        <p class="record-count">Showing <span id="catalog-count">{{ total_catalog }}</span> movies</p>
+                        {% if source_filter %}
+                        <div class="table-actions">
+                            <button type="submit" class="bulk-delete-btn" id="catalog-bulk-delete-btn" style="display:none;">Delete Selected</button>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table" id="catalog-table">
+                            <thead>
+                                <tr>
+                                    {% if source_filter %}
+                                    <th class="col-check"><input type="checkbox" id="catalog-select-all" title="Select all"></th>
+                                    {% endif %}
+                                    <th class="col-title" data-column="0">Title</th>
+                                    <th class="col-year" data-column="1">Year</th>
+                                    <th class="col-director" data-column="2">Director</th>
+                                    <th class="col-imdb" data-column="3">IMDb</th>
+                                    <th class="col-rt" data-column="4">Rotten Tomatoes</th>
+                                    <th class="col-meta" data-column="5">Metacritic</th>
+                                    <th class="col-avg" data-column="6">Avg Rating</th>
+                                    {% if source_filter %}<th class="col-delete"></th>{% endif %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for movie in catalog_movies %}
+                                <tr>
+                                    {% if source_filter %}
+                                    <td class="col-check"><input type="checkbox" name="titles" value="{{ movie.title }}" class="row-checkbox"></td>
+                                    {% endif %}
+                                    <td class="col-title"><a href="/movie?t={{ movie.title | urlencode }}" class="movie-link">{{ movie.title }}</a></td>
+                                    <td class="col-year">{{ movie.year or '—' }}</td>
+                                    <td class="col-director">{{ movie.director or '—' }}</td>
+                                    <td class="col-imdb">{{ movie.imdb_rating if movie.imdb_rating else 'N/A' }}</td>
+                                    <td class="col-rt">{{ movie.rt_rating | int if movie.rt_rating else 'N/A' }}{% if movie.rt_rating %}%{% endif %}</td>
+                                    <td class="col-meta">{{ movie.metacritic_rating | int if movie.metacritic_rating else 'N/A' }}</td>
+                                    <td class="col-avg rating-cell">{{ movie.average_rating | round(1) if movie.average_rating else 'N/A' }}</td>
+                                    {% if source_filter %}
+                                    <td class="col-delete delete-cell">
+                                        <a href="/admin/catalog/delete?title={{ movie.title | urlencode }}&source={{ source_filter | urlencode }}&redirect={{ request.url | urlencode }}"
+                                           class="delete-btn" title="Delete this movie">✕</a>
+                                    </td>
+                                    {% endif %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </form>
+            {% else %}
+                <p class="empty-state">No catalog movies found for this source.</p>
+            {% endif %}
+
+        {% elif view == 'cache' %}
+            {% if cache_movies %}
+                <form method="POST" action="/admin/cache/bulk-delete" id="cache-bulk-form">
+                    <input type="hidden" name="redirect" value="{{ request.url }}">
+                    <div class="table-header-row">
+                        <p class="record-count">Showing <span id="cache-count">{{ total_cache }}</span> movies</p>
+                        <div class="table-actions">
+                            <button type="button" class="bulk-move-btn" id="cache-bulk-move-btn" style="display:none;">Move Selected</button>
+                            <button type="submit" class="bulk-delete-btn" id="cache-bulk-delete-btn" style="display:none;">Delete Selected</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table" id="cache-table">
+                            <thead>
+                                <tr>
+                                    <th class="col-check"><input type="checkbox" id="cache-select-all" title="Select all"></th>
+                                    <th class="col-title" data-column="0">Title</th>
+                                    <th class="col-year" data-column="1">Year</th>
+                                    <th class="col-avg" data-column="2">Avg Rating</th>
+                                    <th class="col-updated" data-column="3">Last Updated</th>
+                                    <th class="col-delete"></th>
+                                    <th class="col-move"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for movie in cache_movies %}
+                                <tr>
+                                    <td class="col-check"><input type="checkbox" name="titles" value="{{ movie.title }}" class="row-checkbox"></td>
+                                    <td class="col-title"><a href="/movie?t={{ movie.title | urlencode }}" class="movie-link">{{ movie.title }}</a></td>
+                                    <td class="col-year">{{ movie.year or '—' }}</td>
+                                    <td class="col-avg rating-cell">{{ movie.average_rating | round(1) if movie.average_rating else 'N/A' }}</td>
+                                    <td class="col-updated">{{ movie.last_updated[:10] if movie.last_updated else '—' }}</td>
+                                    <td class="col-delete delete-cell">
+                                        <a href="/admin/cache/delete?title={{ movie.title | urlencode }}&redirect={{ request.url | urlencode }}"
+                                           class="delete-btn" title="Delete from cache">✕</a>
+                                    </td>
+                                    <td class="col-move move-cell">
+                                        <a href="#" class="move-btn" data-title="{{ movie.title }}" title="Move to catalog">⬆</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </form>
+            {% else %}
+                <p class="empty-state">Search cache is empty.</p>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    <!-- Custom confirmation modal -->
+    <div id="confirm-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-box">
+            <p id="confirm-message">Are you sure?</p>
+            <div id="source-select-container" style="display:none; margin-bottom: 16px;">
+                <label for="move-source">Source:</label>
+                <select id="move-source">
+                    <option value="bfi">Sight & Sound</option>
+                    <option value="imdb">IMDb</option>
+                    <option value="rotten">Rotten Tomatoes</option>
+                    <option value="metacritic">Metacritic</option>
+                </select>
+            </div>
+            <div class="modal-buttons">
+                <button id="confirm-cancel" class="modal-btn modal-btn-cancel">Cancel</button>
+                <button id="confirm-ok" class="modal-btn modal-btn-ok">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/admin.js"></script>
+</body>
+</html>

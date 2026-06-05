@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReelRank</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text y='64' font-size='64'>🍿</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="{% if ratings %}result-page{% endif %}">
+    <div class="container {% if ratings %}result-page{% endif %}">
+        <!-- Header with dropdown and dark mode toggle -->
+        <div class="header">
+            <div class="header-left">
+                {% if total_all_movies is defined and total_all_movies > 0 %}
+                <div class="source-filter">
+                    <select id="source-select" onchange="location = '/?source=' + this.value;">
+                        <option value="bfi" {% if current_source == 'bfi' %}selected{% endif %}>Sight & Sound</option>
+                        <option value="imdb" {% if current_source == 'imdb' %}selected{% endif %}>IMDb</option>
+                        <option value="rotten" {% if current_source == 'rotten' %}selected{% endif %}>Rotten Tomatoes</option>
+                        <option value="metacritic" {% if current_source == 'metacritic' %}selected{% endif %}>Metacritic</option>
+                        <option value="all" {% if current_source == 'all' %}selected{% endif %}>All</option>
+                    </select>
+                </div>
+                {% endif %}
+            </div>
+            <h1><a href="/" class="logo-link">ReelRank</a></h1>
+            <div class="header-actions">
+                <button id="dark-mode-toggle" class="dark-toggle" title="Toggle dark mode">🌙</button>
+            </div>
+        </div>
+
+        <!-- Search form -->
+        <form method="POST" action="/search">
+            <input type="text" name="title" placeholder="Enter movie title…" required>
+            <button type="submit">Search</button>
+        </form>
+
+        {% if error %}
+        <div class="error">{{ error }}</div>
+        {% endif %}
+
+        {% if ratings %}
+        <!-- Result box -->
+        <div class="result">
+            {% if ratings.poster and ratings.poster != "N/A" %}
+            <img class="poster" src="{{ ratings.poster }}" alt="{{ ratings.title }} poster">
+            {% endif %}
+            <div class="result-text">
+                <h2 class="movie-title">
+                    {{ ratings.title }}
+                    {% if ratings.year %}<span class="movie-year">({{ ratings.year }})</span>{% endif %}
+                </h2>
+
+                <div class="meta">
+                    {% if ratings.director %}<p><strong>Director:</strong> {{ ratings.director }}</p>{% endif %}
+                    {% if ratings.actors %}<p><strong>Cast:</strong> {{ ratings.actors }}</p>{% endif %}
+                </div>
+
+                {% if ratings.plot and ratings.plot != "N/A" %}
+                <p class="plot">{{ ratings.plot }}</p>
+                {% endif %}
+
+                <ul class="ratings">
+                    <li>
+                        <span class="rating-source">IMDb</span>
+                        <span class="rating-value">
+                            {% if ratings.imdb and ratings.imdb != "N/A" %}
+                                {{ ratings.imdb }} / 10
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </span>
+                    </li>
+                    <li>
+                        <span class="rating-source">Rotten Tomatoes</span>
+                        <span class="rating-value">
+                            {% if ratings.rt and ratings.rt != "N/A" %}
+                                {{ ratings.rt | int }}%
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </span>
+                    </li>
+                    <li>
+                        <span class="rating-source">Metacritic</span>
+                        <span class="rating-value">
+                            {% if ratings.metacritic and ratings.metacritic != "N/A" %}
+                                {{ ratings.metacritic | int }} / 100
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </span>
+                    </li>
+                    <li>
+                        <span class="rating-source">Average</span>
+                        <span class="rating-value">
+                            {% if ratings.average is not none %}
+                                {{ ratings.average | round(1) }} / 10
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </span>
+                    </li>
+                </ul>
+
+                <div class="cache-info">
+                    {% if cached == "catalog" %}📚 From your catalog
+                    {% elif cached == "cache" %}💾 From search cache
+                    {% elif cached == "fresh" %}🌐 Fresh from API
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if movies %}
+        <!-- Catalog grid -->
+        <div class="catalog">
+            <div class="grid">
+                {% for movie in movies %}
+                <div class="card">
+                    <a href="/movie?t={{ movie.title | urlencode }}">
+                        {% if movie.poster and movie.poster != "N/A" %}
+                        <img src="{{ movie.poster }}" alt="{{ movie.title }}" class="card-poster">
+                        {% else %}
+                        <div class="card-poster placeholder">No Poster</div>
+                        {% endif %}
+                        <h3 class="card-title">{{ movie.title }}</h3>
+                        <div class="card-meta">
+                            <span class="card-director">{{ movie.director or 'Unknown' }}</span>
+                            <div class="card-rating">
+                                {% if movie.average_rating is not none %}
+                                    <span class="avg-score">{{ movie.average_rating | round(1) }}</span>
+                                    <span class="out-of">/10</span>
+                                {% else %}
+                                    <span class="avg-score">N/A</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination">
+                {% set window = 5 %}
+                {% set half = (window // 2) %}
+                {% set start = [1, page - half] | max %}
+                {% set end = [total_pages, start + window - 1] | min %}
+                {% if end - start + 1 < window %}
+                    {% set start = [1, end - window + 1] | max %}
+                {% endif %}
+
+                {% if start > 1 %}
+                    <a href="/?page=1&source={{ current_source }}">First</a>
+                {% endif %}
+                {% if page > 1 %}
+                    <a href="/?page={{ page - 1 }}&source={{ current_source }}">&laquo;</a>
+                {% endif %}
+
+                {% for p in range(start, end + 1) %}
+                    {% if p == page %}
+                        <span class="current-page">{{ p }}</span>
+                    {% else %}
+                        <a href="/?page={{ p }}&source={{ current_source }}">{{ p }}</a>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page < total_pages %}
+                    <a href="/?page={{ page + 1 }}&source={{ current_source }}">&raquo;</a>
+                {% endif %}
+                {% if end < total_pages %}
+                    <a href="/?page={{ total_pages }}&source={{ current_source }}">Last</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    <script src="/static/script.js"></script>
+</body>
+</html>
